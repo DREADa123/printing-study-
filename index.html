@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>印刷双书研习台 · 数字化流程 &amp; 喷墨印刷</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="btnSidebarToggle" class="icon-btn mobile-only" title="章节目录" aria-label="章节目录">☰</button>
+      <div class="brand">
+        <span class="brand-badge">PRINT LAB</span>
+        <span class="brand-title">印刷双书研习台</span>
+      </div>
+    </div>
+
+    <nav class="main-nav" role="tablist">
+      <button class="nav-tab active" data-tab="overview">全书骨架</button>
+      <button class="nav-tab" data-tab="reader">精读阅读</button>
+      <button class="nav-tab" data-tab="quiz">刷题自测</button>
+      <button class="nav-tab" data-tab="cards">记忆闪卡</button>
+      <button class="nav-tab" data-tab="lab">喷墨实验室</button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="search-box">
+        <input id="globalSearch" type="search" placeholder="全书搜索 (Ctrl+K)..." autocomplete="off" />
+        <div id="searchDropdown" class="search-dropdown hidden"></div>
+      </div>
+      <button id="btnTheme" class="icon-btn" title="切换深色/浅色主题" aria-label="切换主题">◐</button>
+      <button id="btnProgressIO" class="icon-btn" title="导出/导入学习进度" aria-label="学习进度备份">⇅</button>
+    </div>
+  </header>
+
+  <main id="appMain" class="app-main">
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="container">
+        <div class="hero-card">
+          <div>
+            <h1>两本印刷核心教材 · 一站式复习工作台</h1>
+            <p class="muted">涵盖《印刷数字化流程与输出》（6大项目 + 127道官方自测题 + 239张图）与《喷墨印刷》（10章流体与喷头原理 + 320张图 + 104组公式 + 91条符号释义）。所有学习进度自动保存在本地浏览器。</p>
+          </div>
+          <div class="hero-stats" id="heroStats"></div>
+        </div>
+
+        <div class="overview-controls">
+          <div class="pill-group" id="overviewBookFilter">
+            <button class="pill active" data-book="flow">《印刷数字化流程与输出》</button>
+            <button class="pill" data-book="inkjet">《喷墨印刷》</button>
+            <button class="pill" data-book="symbols">《喷墨》91 物理符号速查</button>
+          </div>
+          <button id="btnExpandAllSummaries" class="btn-secondary">展开/折叠全部导读与小结</button>
+        </div>
+
+        <div id="overviewContent" class="overview-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: READER -->
+    <section id="tab-reader" class="tab-panel">
+      <div class="reader-layout">
+        <aside id="readerSidebar" class="reader-sidebar">
+          <div class="sidebar-book-switch">
+            <button class="book-btn active" data-book="flow">数字化流程</button>
+            <button class="book-btn" data-book="inkjet">喷墨印刷</button>
+          </div>
+          <div id="chapterList" class="chapter-list"></div>
+        </aside>
+
+        <article class="reader-stage">
+          <div class="reader-toolbar">
+            <div class="toolbar-left">
+              <span id="readerBreadcrumb" class="breadcrumb"></span>
+            </div>
+            <div class="toolbar-right">
+              <label class="toggle-chip" title="只看本章导读、重点提示、图表与本章小结">
+                <input type="checkbox" id="chkSkimMode" />
+                <span>极速二刷（只看要点/图表）</span>
+              </label>
+              <div class="font-size-btns">
+                <button class="mini-btn" data-size="sm">A-</button>
+                <button class="mini-btn active" data-size="md">A</button>
+                <button class="mini-btn" data-size="lg">A+</button>
+              </div>
+              <button id="btnChapterStatus" class="status-btn" data-status="unread">○ 未读</button>
+            </div>
+          </div>
+
+          <div class="reader-body-wrap">
+            <div id="chapterContent" class="book-content size-md"></div>
+            <aside class="in-page-toc" id="inPageToc"></aside>
+          </div>
+
+          <div class="chapter-nav-footer">
+            <button id="btnPrevChapter" class="btn-secondary">← 上一章</button>
+            <button id="btnNextChapter" class="btn-primary">下一章 →</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 3: QUIZ -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="container">
+        <div class="quiz-header-card">
+          <div>
+            <h2>《印刷数字化流程与输出》互动题库（127 题 + 问答题自测）</h2>
+            <p class="muted" id="quizStatsText">已作答 0 / 127 题</p>
+          </div>
+          <div class="quiz-filters">
+            <select id="quizChapterSelect">
+              <option value="all">全部六个项目 (127 题)</option>
+              <option value="ch01">项目一 认识数字化工作流程 (15 题)</option>
+              <option value="ch02">项目二 印前文件的生成与检查 (32 题)</option>
+              <option value="ch03">项目三 拼大版操作 (25 题)</option>
+              <option value="ch04">项目四 打印校样与打样输出 (20 题)</option>
+              <option value="ch05">项目五 分色加网与设备输出 (20 题)</option>
+              <option value="ch06">项目六 油墨预置技术 (15 题)</option>
+            </select>
+            <select id="quizModeSelect">
+              <option value="all">全部题目</option>
+              <option value="unanswered">只看未做</option>
+              <option value="wrong">只看错题本</option>
+              <option value="tf">只看判断题</option>
+              <option value="mc">只看选择题</option>
+            </select>
+            <button id="btnShuffleQuiz" class="btn-secondary">随机打乱</button>
+            <button id="btnResetQuiz" class="btn-ghost">清空做题记录</button>
+          </div>
+        </div>
+
+        <div id="quizList" class="quiz-list"></div>
+        <div id="essaySection" class="essay-section"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FLASHCARDS -->
+    <section id="tab-cards" class="tab-panel">
+      <div class="container narrow">
+        <div class="cards-toolbar">
+          <div class="pill-group" id="cardDeckFilter">
+            <button class="pill active" data-deck="all">核心要点全集</button>
+            <button class="pill" data-deck="flow">数字化流程</button>
+            <button class="pill" data-deck="inkjet">喷墨印刷</button>
+            <button class="pill" data-deck="symbols">91 物理符号</button>
+            <button class="pill" data-deck="review">待加强复习</button>
+          </div>
+          <span id="cardCounter" class="muted">1 / 79</span>
+        </div>
+
+        <div id="flashcardStage" class="flashcard-stage">
+          <div id="flashcardInner" class="flashcard-inner">
+            <div class="flashcard-face flashcard-front">
+              <div class="card-tag" id="cardTag"></div>
+              <div class="card-q" id="cardFront"></div>
+              <div class="card-hint">点击卡片或按空格键翻看答案</div>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <div class="card-tag" id="cardTagBack"></div>
+              <div class="card-a" id="cardBack"></div>
+              <div class="card-hint" id="cardSourceLink"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <button id="btnCardPrev" class="btn-secondary">← 上一张</button>
+          <button id="btnRateHard" class="btn-rate hard">1 · 没记住</button>
+          <button id="btnRateMedium" class="btn-rate medium">2 · 有点模糊</button>
+          <button id="btnRateEasy" class="btn-rate easy">3 · 已掌握</button>
+          <button id="btnCardNext" class="btn-primary">下一张 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: INKJET PHYSICS LAB -->
+    <section id="tab-lab" class="tab-panel">
+      <div class="container">
+        <div class="lab-intro">
+          <h2>《喷墨印刷》第二/三章 · 喷射动力学交互实验室</h2>
+          <p class="muted">拖动参数滑块，直观感受 <strong>哈根–泊肃叶“四次方效应”</strong>、<strong>雷诺数 Re</strong>（常规 2300 vs 热气泡喷墨临界 1160）、<strong>韦伯数 We</strong> 与 <strong>可喷射窗口 Z = 1/Oh</strong> 的工程物理规律。</p>
+        </div>
+
+        <div class="lab-grid">
+          <div class="lab-controls card-box">
+            <h3>工艺与墨水物性参数</h3>
+            <div class="slider-row">
+              <div class="slider-head"><span>喷嘴直径 d</span><strong id="valD">25 μm</strong></div>
+              <input id="slD" type="range" min="10" max="80" step="1" value="25" />
+              <small class="muted">基准对照：25 μm（减半到 12.5 μm 流量暴跌至 1/16）</small>
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>喷射速度 u</span><strong id="valU">8.0 m/s</strong></div>
+              <input id="slU" type="range" min="1" max="25" step="0.5" value="8" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>动力黏度 μ</span><strong id="valMu">4.0 mPa·s</strong></div>
+              <input id="slMu" type="range" min="0.5" max="30" step="0.5" value="4" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>表面张力 σ</span><strong id="valSigma">35 mN/m</strong></div>
+              <input id="slSigma" type="range" min="18" max="72" step="1" value="35" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>墨水密度 ρ</span><strong id="valRho">1050 kg/m³</strong></div>
+              <input id="slRho" type="range" min="800" max="1300" step="10" value="1050" />
+            </div>
+
+            <div class="preset-row">
+              <span>预设工况：</span>
+              <button class="mini-btn" data-preset="normal">典型压电水性墨</button>
+              <button class="mini-btn" data-preset="clog">喷嘴半堵 (d 减半)</button>
+              <button class="mini-btn" data-preset="viscous">高黏堵头风险</button>
+              <button class="mini-btn" data-preset="satellite">高速易出卫星滴</button>
+            </div>
+          </div>
+
+          <div class="lab-visual card-box">
+            <canvas id="labCanvas" width="640" height="270"></canvas>
+            <div id="labMetrics" class="lab-metrics"></div>
+            <div id="labDiagnosis" class="lab-diagnosis"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <button id="lightboxClose" class="lightbox-close" aria-label="关闭">✕</button>
+    <img id="lightboxImg" src="" alt="" />
+    <div id="lightboxCaption" class="lightbox-caption"></div>
+  </div>
+
+  <!-- Progress Export/Import Modal -->
+  <div id="progressModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>学习进度同步 / 备份</h3>
+        <button id="modalClose" class="icon-btn">✕</button>
+      </div>
+      <p class="muted">进度默认存在当前浏览器。想在手机和电脑之间同步，可以复制下面 JSON 导出，或粘贴恢复。</p>
+      <textarea id="progressTextarea" rows="7"></textarea>
+      <div class="modal-actions">
+        <button id="btnCopyProgress" class="btn-secondary">复制导出文本</button>
+        <button id="btnImportProgress" class="btn-primary">导入并覆盖进度</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/books_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
